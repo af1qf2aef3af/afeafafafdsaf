@@ -1,0 +1,2 @@
+Registro de subidas
+2026-07-29T19:49:46.748Z | Perfil: tester | Archivo: test-upload.txt

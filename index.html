@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Subir archivos</title>
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+      body {
+        font-family: Arial, sans-serif;
+        background: #0f172a;
+        color: #f8fafc;
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+      }
+      .container {
+        width: min(100%, 980px);
+        display: grid;
+        gap: 20px;
+      }
+      .card {
+        background: #111827;
+        border: 1px solid #334155;
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+      }
+      h1, h2 {
+        margin-top: 0;
+        font-size: 1.5rem;
+      }
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      input[type="file"] {
+        border: 1px dashed #64748b;
+        padding: 12px;
+        border-radius: 10px;
+        background: #1f2937;
+      }
+      button {
+        background: #22c55e;
+        color: #052e16;
+        border: none;
+        padding: 12px 16px;
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: bold;
+      }
+      button:hover {
+        background: #16a34a;
+      }
+      #mensaje {
+        margin-top: 12px;
+        color: #86efac;
+        min-height: 24px;
+      }
+      .chat-box {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .chat-messages {
+        background: #1f2937;
+        border: 1px solid #334155;
+        border-radius: 12px;
+        padding: 12px;
+        min-height: 220px;
+        max-height: 280px;
+        overflow-y: auto;
+      }
+      .message {
+        margin-bottom: 10px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        max-width: 85%;
+        line-height: 1.4;
+      }
+      .message.me {
+        background: #2563eb;
+        margin-left: auto;
+      }
+      .message.other {
+        background: #374151;
+      }
+      .message.system {
+        background: #065f46;
+        margin: 0 auto 10px;
+        text-align: center;
+        font-size: 0.95rem;
+      }
+      .chat-actions {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .profile-box {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 10px;
+        background: #1f2937;
+        border: 1px solid #334155;
+        border-radius: 10px;
+      }
+      .profile-box input {
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #64748b;
+        background: #0f172a;
+        color: white;
+      }
+      .profile-warning {
+        font-size: 0.9rem;
+        color: #fbbf24;
+        line-height: 1.4;
+      }
+      .chat-form {
+        display: flex;
+        flex-direction: row;
+        gap: 8px;
+      }
+      .chat-form input {
+        flex: 1;
+        padding: 12px;
+        border-radius: 10px;
+        border: 1px solid #64748b;
+        background: #1f2937;
+        color: white;
+      }
+      .chat-help {
+        font-size: 0.9rem;
+        color: #94a3b8;
+      }
+      .danger-btn {
+        background: #ef4444;
+        color: white;
+      }
+      .danger-btn:hover {
+        background: #dc2626;
+      }
+      .reset-btn {
+        background: #f59e0b;
+        color: white;
+      }
+      .reset-btn:hover {
+        background: #d97706;
+      }
+      .toggle-box {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 10px;
+        padding: 10px;
+        background: #1f2937;
+        border: 1px solid #334155;
+        border-radius: 10px;
+      }
+      .toggle-box.disabled {
+        background: #7f1d1d;
+        border-color: #ef4444;
+      }
+      .toggle-box input {
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #64748b;
+        background: #0f172a;
+        color: white;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="card">
+        <h1>Sube tus archivos</h1>
+        <p>Los archivos se guardarán en la carpeta datitos del proyecto.</p>
+        <form id="uploadForm" enctype="multipart/form-data">
+          <input type="file" name="archivo" required />
+          <button type="submit">Subir archivo</button>
+        </form>
+        <div id="uploadToggleBox" class="toggle-box">
+          <input id="uploadTogglePassword" type="password" placeholder="Contraseña" />
+          <button id="toggleUploadBtn" type="button">Activado / Desactivado</button>
+          <span id="uploadStatus">Estado: Activado</span>
+        </div>
+        <div id="mensaje"></div>
+      </div>
+
+      <div class="card chat-box">
+        <h2>Chat en vivo</h2>
+        <div id="chatMessages" class="chat-messages"></div>
+        <div class="profile-box">
+          <div class="profile-warning">Advertencia: debes crear un perfil antes de hablar o subir archivos.</div>
+          <input id="profileName" type="text" placeholder="Tu nombre de perfil" />
+          <input id="profilePassword" type="password" placeholder="Contraseña del perfil" />
+          <button id="createProfileBtn" type="button">Crear perfil</button>
+        </div>
+        <div class="chat-actions">
+          <input id="deletePassword" type="password" placeholder="Contraseña" />
+          <button id="clearChatBtn" class="danger-btn" type="button">Borrar chat</button>
+          <button id="resetProfilesBtn" class="reset-btn" type="button">Reset perfiles</button>
+        </div>
+        <form id="chatForm" class="chat-form">
+          <input id="chatInput" type="text" placeholder="Escribe algo..." required />
+          <button type="submit">Enviar</button>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      const form = document.getElementById('uploadForm');
+      const mensaje = document.getElementById('mensaje');
+      const uploadTogglePassword = document.getElementById('uploadTogglePassword');
+      const toggleUploadBtn = document.getElementById('toggleUploadBtn');
+      const uploadStatus = document.getElementById('uploadStatus');
+      const uploadToggleBox = document.getElementById('uploadToggleBox');
+      let uploadsEnabled = true;
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (!uploadsEnabled) {
+          mensaje.textContent = 'La subida de archivos está desactivada';
+          return;
+        }
+        if (!currentProfile) {
+          mensaje.textContent = 'Primero crea un perfil antes de subir archivos';
+          return;
+        }
+
+        const formData = new FormData(form);
+        mensaje.textContent = 'Subiendo...';
+
+        const response = await fetch('/upload', {
+          method: 'POST',
+          headers: {
+            'X-Profile-Name': currentProfile.name,
+            'X-Profile-Password': currentProfile.password
+          },
+          body: formData
+        });
+
+        const text = await response.text();
+        mensaje.textContent = text;
+      });
+
+      async function syncUploadState() {
+        try {
+          const response = await fetch('/upload-state');
+          const data = await response.json();
+          uploadsEnabled = data.enabled;
+          uploadStatus.textContent = `Estado: ${uploadsEnabled ? 'Activado' : 'Desactivado'}`;
+          uploadToggleBox.classList.toggle('disabled', !uploadsEnabled);
+        } catch (error) {
+          console.error('No se pudo cargar el estado de subida', error);
+        }
+      }
+
+      toggleUploadBtn.addEventListener('click', async () => {
+        const password = uploadTogglePassword.value;
+        if (password !== 'Davinsondios123') {
+          mensaje.textContent = 'Contraseña incorrecta';
+          return;
+        }
+
+        try {
+          const response = await fetch('/upload-state', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ enabled: !uploadsEnabled })
+          });
+          const data = await response.json();
+          uploadsEnabled = data.enabled;
+          uploadStatus.textContent = `Estado: ${uploadsEnabled ? 'Activado' : 'Desactivado'}`;
+          uploadToggleBox.classList.toggle('disabled', !uploadsEnabled);
+          mensaje.textContent = uploadsEnabled ? 'Subidas activadas' : 'Subidas desactivadas';
+        } catch (error) {
+          mensaje.textContent = 'No se pudo cambiar el estado';
+        }
+        uploadTogglePassword.value = '';
+      });
+
+      const chatForm = document.getElementById('chatForm');
+      const chatInput = document.getElementById('chatInput');
+      const chatMessages = document.getElementById('chatMessages');
+      const deletePassword = document.getElementById('deletePassword');
+      const clearChatBtn = document.getElementById('clearChatBtn');
+      const resetProfilesBtn = document.getElementById('resetProfilesBtn');
+      const profileName = document.getElementById('profileName');
+      const profilePassword = document.getElementById('profilePassword');
+      const createProfileBtn = document.getElementById('createProfileBtn');
+      let currentProfile = null;
+
+      async function saveProfile(profile) {
+        const response = await fetch('/profiles', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(profile)
+        });
+        const data = await response.json();
+        if (!response.ok || !data.ok) {
+          throw new Error(data.message || 'No se pudo guardar el perfil');
+        }
+        localStorage.setItem('chatProfile', JSON.stringify(profile));
+        return data.profile;
+      }
+
+      async function loadSavedProfile() {
+        const saved = localStorage.getItem('chatProfile');
+        if (!saved) {
+          try {
+            const response = await fetch('/profiles');
+            const profiles = await response.json();
+            if (profiles.length) {
+              const profile = profiles[0];
+              localStorage.setItem('chatProfile', JSON.stringify({ name: profile.name, password: profile.password }));
+              return { name: profile.name, password: profile.password };
+            }
+          } catch (error) {
+            console.error('No se pudo cargar el perfil persistente', error);
+          }
+          return null;
+        }
+        try {
+          return JSON.parse(saved);
+        } catch (error) {
+          return null;
+        }
+      }
+
+      function addMessage(message) {
+        const div = document.createElement('div');
+        div.className = `message ${message.type}`;
+        const prefix = message.profile ? `[${message.profile}] ` : '';
+        div.textContent = `${prefix}${message.text}`;
+        chatMessages.appendChild(div);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+
+      function renderMessages(messages) {
+        chatMessages.innerHTML = '';
+        messages.forEach((message) => {
+          addMessage({
+            type: 'other',
+            text: message.text,
+            profile: message.profile
+          });
+        });
+      }
+
+      async function loadMessages() {
+        try {
+          const response = await fetch('/chat');
+          const messages = await response.json();
+          renderMessages(messages);
+        } catch (error) {
+          addMessage({ type: 'system', text: 'No se pudieron cargar los mensajes' });
+        }
+      }
+
+      createProfileBtn.addEventListener('click', async () => {
+        const name = profileName.value.trim();
+        const password = profilePassword.value.trim();
+        if (!name || !password) {
+          addMessage({ type: 'system', text: 'Escribe tu nombre y contraseña de perfil' });
+          return;
+        }
+        try {
+          currentProfile = await saveProfile({ name, password });
+          profileName.value = currentProfile.name;
+          profilePassword.value = '';
+          addMessage({ type: 'system', text: `Perfil listo: ${currentProfile.name}` });
+        } catch (error) {
+          addMessage({ type: 'system', text: error.message || 'No se pudo crear el perfil' });
+        }
+      });
+
+      chatInput.addEventListener('input', () => {
+        if (chatInput.value.length > 120) {
+          chatInput.value = chatInput.value.slice(0, 120);
+        }
+      });
+
+      chatForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const value = chatInput.value.trim();
+        if (!value) return;
+        const limitedValue = value.slice(0, 120);
+        if (!currentProfile) {
+          addMessage({ type: 'system', text: 'Primero crea tu perfil' });
+          return;
+        }
+
+        try {
+          const response = await fetch('/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text: limitedValue, profile: currentProfile.name, password: currentProfile.password })
+          });
+          const result = await response.json();
+          if (!response.ok) {
+            addMessage({ type: 'system', text: result.message || 'No se pudo enviar el mensaje' });
+            return;
+          }
+          chatInput.value = '';
+          await loadMessages();
+        } catch (error) {
+          addMessage({ type: 'system', text: 'No se pudo enviar el mensaje' });
+        }
+      });
+
+      clearChatBtn.addEventListener('click', async () => {
+        const password = deletePassword.value;
+        if (password !== 'pepewaza123') {
+          addMessage({ type: 'system', text: 'Contraseña incorrecta' });
+          return;
+        }
+
+        try {
+          const response = await fetch('/chat', {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ password })
+          });
+          const result = await response.json();
+          if (result.ok) {
+            addMessage({ type: 'system', text: 'Chat borrado correctamente' });
+            await loadMessages();
+          } else {
+            addMessage({ type: 'system', text: result.message || 'No se pudo borrar el chat' });
+          }
+        } catch (error) {
+          addMessage({ type: 'system', text: 'No se pudo borrar el chat' });
+        }
+      });
+
+      resetProfilesBtn.addEventListener('click', async () => {
+        const password = deletePassword.value;
+        if (password !== 'lolxd123') {
+          addMessage({ type: 'system', text: 'Contraseña incorrecta para resetear perfiles' });
+          return;
+        }
+
+        try {
+          const response = await fetch('/profiles', {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ password })
+          });
+          const data = await response.json();
+          if (!response.ok || !data.ok) {
+            addMessage({ type: 'system', text: data.message || 'No se pudieron reiniciar los perfiles' });
+            return;
+          }
+        } catch (error) {
+          addMessage({ type: 'system', text: 'No se pudieron reiniciar los perfiles' });
+          return;
+        }
+
+        localStorage.removeItem('chatProfile');
+        currentProfile = null;
+        profileName.value = '';
+        profilePassword.value = '';
+        addMessage({ type: 'system', text: 'Perfiles reiniciados. Inicia sesión de nuevo.' });
+      });
+
+      syncUploadState();
+      (async () => {
+        currentProfile = await loadSavedProfile();
+        if (currentProfile) {
+          profileName.value = currentProfile.name;
+          profilePassword.value = '';
+          addMessage({ type: 'system', text: `Perfil cargado: ${currentProfile.name}` });
+        }
+      })();
+
+      loadMessages();
+      setInterval(loadMessages, 1000);
+    </script>
+  </body>
+</html>

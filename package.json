@@ -1,0 +1,9 @@
+{
+  "name": "subida-archivos",
+  "version": "1.0.0",
+  "description": "Servidor simple para subir archivos a la carpeta datitos",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
